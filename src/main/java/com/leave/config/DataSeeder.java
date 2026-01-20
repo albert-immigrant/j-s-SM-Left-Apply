@@ -1,0 +1,71 @@
+package com.leave.config;
+
+import com.leave.model.User;
+import com.leave.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+@Configuration
+@RequiredArgsConstructor
+@Slf4j
+public class DataSeeder {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Bean
+    public CommandLineRunner seedData() {
+        return args -> {
+            // Create test users if they don't exist
+            if (userRepository.findByUsername("testuser").isEmpty()) {
+                User normalUser = new User();
+                normalUser.setUsername("testuser");
+                normalUser.setName("Test User");
+                normalUser.setEmail("testuser@example.com");
+                normalUser.setPassword(passwordEncoder.encode("password123"));
+                normalUser.setRole("USER");
+                normalUser.setSupervisorL1("supervisor");
+                normalUser.setSupervisorL2("supervisor");
+                userRepository.save(normalUser);
+                log.info("Created test user: testuser / password123");
+            }
+
+            if (userRepository.findByUsername("supervisor").isEmpty()) {
+                User supervisor = new User();
+                supervisor.setUsername("supervisor");
+                supervisor.setName("Test Supervisor");
+                supervisor.setEmail("supervisor@example.com");
+                supervisor.setPassword(passwordEncoder.encode("password123"));
+                supervisor.setRole("L1");
+                supervisor.setSupervisorL1(null);
+                supervisor.setSupervisorL2(null);
+                userRepository.save(supervisor);
+                log.info("Created test supervisor: supervisor / password123");
+            }
+
+            if (userRepository.findByUsername("manager").isEmpty()) {
+                User manager = new User();
+                manager.setUsername("manager");
+                manager.setName("Test Manager");
+                manager.setEmail("manager@example.com");
+                manager.setPassword(passwordEncoder.encode("password123"));
+                manager.setRole("L2");
+                manager.setSupervisorL1(null);
+                manager.setSupervisorL2(null);
+                userRepository.save(manager);
+                log.info("Created test L2 manager: manager / password123");
+            }
+
+            log.info("==============================================");
+            log.info("Test accounts created:");
+            log.info("1. Username: testuser | Password: password123 | Role: USER");
+            log.info("2. Username: supervisor | Password: password123 | Role: L1 Supervisor");
+            log.info("3. Username: manager | Password: password123 | Role: L2 Supervisor");
+            log.info("==============================================");
+        };
+    }
+}

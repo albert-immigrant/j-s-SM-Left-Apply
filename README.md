@@ -105,6 +105,22 @@ The application uses JWT (JSON Web Tokens) for authentication:
 - **L1**: L1 Supervisor - Can audit leaves at first level
 - **L2**: L2 Supervisor - Can audit leaves at second level
 
+### Test Accounts
+
+The application automatically creates test accounts on startup:
+
+| Username | Password | Role | Purpose |
+|----------|----------|------|---------|
+| `testuser` | `password123` | USER | Normal employee who can apply for leave |
+| `supervisor` | `password123` | L1 Supervisor | First level approval |
+| `manager` | `password123` | L2 Supervisor | Second level approval |
+
+**Quick Test Flow:**
+1. Login as `testuser` and apply for leave (use `supervisor` and `manager` as supervisors)
+2. Login as `supervisor` to approve at L1 level
+3. Login as `manager` to approve at L2 level
+4. Login as `testuser` to see approved leave
+
 ## Frontend Features
 
 - **Login/Register**: User authentication with JWT
