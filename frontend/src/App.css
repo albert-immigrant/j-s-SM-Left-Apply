@@ -1,0 +1,89 @@
+.App {
+  min-height: 100vh;
+}
+
+.navbar {
+  background-color: #007bff;
+  color: white;
+  padding: 16px 0;
+  margin-bottom: 20px;
+}
+
+.navbar-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar-brand {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.navbar-links a {
+  color: white;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+}
+
+.navbar-links a:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logout-btn {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid white;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.login-container,
+.register-container {
+  max-width: 400px;
+  margin: 100px auto;
+}
+
+.login-container h2,
+.register-container h2 {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.login-container .card,
+.register-container .card {
+  text-align: center;
+}
+
+.login-container .card a,
+.register-container .card a {
+  color: #007bff;
+  text-decoration: none;
+}
+
+.login-container .card a:hover,
+.register-container .card a:hover {
+  text-decoration: underline;
+}

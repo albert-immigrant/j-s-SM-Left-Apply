@@ -14,17 +14,26 @@ A Spring Boot application for managing leave applications with a state machine w
 
 ## Technology Stack
 
+### Backend
 - Spring Boot 3.2.0
 - Spring State Machine 4.0.0
+- Spring Security with JWT
 - Spring Data JPA
 - MySQL
 - Lombok
+
+### Frontend
+- React 18.2.0
+- React Router DOM
+- Axios for API calls
+- JWT Authentication
 
 ## Prerequisites
 
 - Java 17 or higher
 - Maven 3.6+
 - MySQL 8.0+
+- Node.js 16+ and npm (for frontend)
 
 ## Database Setup
 
@@ -42,21 +51,117 @@ spring.datasource.password=your_password
 
 ## Running the Application
 
+### Backend Setup
+
 1. Build the project:
 ```bash
 mvn clean install
 ```
 
-2. Run the application:
+2. Run the Spring Boot application:
 ```bash
 mvn spring-boot:run
 ```
 
-The application will start on `http://localhost:8080`
+The backend will start on `http://localhost:8080`
+
+### Frontend Setup
+
+1. Navigate to the frontend directory:
+```bash
+cd frontend
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Start the React development server:
+```bash
+npm start
+```
+
+The frontend will start on `http://localhost:3000`
+
+### Authentication
+
+The application uses JWT (JSON Web Tokens) for authentication:
+
+1. **Register a new user** at `/register`
+   - Choose role: USER, L1 (L1 Supervisor), or L2 (L2 Supervisor)
+   
+2. **Login** at `/login`
+   - After successful login, you'll receive a JWT token
+   - The token is stored in localStorage and automatically included in API requests
+
+3. **Access protected routes**
+   - All leave management endpoints require authentication
+   - The JWT token is validated on each request
+
+### Default User Roles
+
+- **USER**: Can apply for leave and view their own leaves
+- **L1**: L1 Supervisor - Can audit leaves at first level
+- **L2**: L2 Supervisor - Can audit leaves at second level
+
+## Frontend Features
+
+- **Login/Register**: User authentication with JWT
+- **Dashboard**: Overview of leave statistics
+- **Leave Management**: Apply for leave, view leave history
+- **Audit Interface**: Supervisors can review and approve/reject leaves
+- **Responsive Design**: Modern UI with clean design
 
 ## API Endpoints
 
-### Apply for Leave
+### Authentication
+
+#### Register
+```http
+POST /api/auth/register
+Content-Type: application/json
+
+{
+  "username": "john.doe",
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "role": "USER",
+  "supervisorL1": "manager1",
+  "supervisorL2": "director1"
+}
+```
+
+#### Login
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "username": "john.doe",
+  "password": "password123"
+}
+```
+
+Response:
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "username": "john.doe",
+  "role": "USER",
+  "name": "John Doe"
+}
+```
+
+**Note**: Include the token in subsequent requests:
+```
+Authorization: Bearer <token>
+```
+
+### Leave Management
+
+#### Apply for Leave
 ```http
 POST /api/leaves
 Content-Type: application/json
@@ -173,9 +278,46 @@ The application creates the following tables:
 - `audit_records`: Stores audit history
 - `users`: Stores user information (optional, for future use)
 
+## Project Structure
+
+```
+├── src/main/java/com/leave/
+│   ├── config/          # Configuration (State Machine, Security)
+│   ├── controller/      # REST Controllers
+│   ├── dto/            # Data Transfer Objects
+│   ├── model/          # Entity Models
+│   ├── repository/     # JPA Repositories
+│   ├── security/       # JWT and Security Configuration
+│   └── service/        # Business Logic
+├── frontend/
+│   ├── src/
+│   │   ├── components/ # React Components
+│   │   ├── context/    # React Context (Auth)
+│   │   └── services/   # API Services
+│   └── public/         # Static Files
+└── README.md
+```
+
+## Configuration
+
+### JWT Configuration
+
+JWT settings can be configured in `application.properties`:
+
+```properties
+jwt.secret=your-secret-key-must-be-at-least-256-bits-long
+jwt.expiration=86400000  # 24 hours in milliseconds
+```
+
+### CORS Configuration
+
+The backend is configured to accept requests from `http://localhost:3000` (React dev server).
+
 ## Notes
 
 - The state machine uses in-memory persistence for simplicity
 - For production, consider using Redis or database-based state machine persistence
 - All dates should be in ISO format (YYYY-MM-DD)
 - Action values for audit: "pass", "reject", "return"
+- JWT tokens expire after 24 hours (configurable)
+- Passwords are encrypted using BCrypt
