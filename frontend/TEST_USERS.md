@@ -32,6 +32,28 @@ The application automatically creates test accounts on startup for easy testing.
   - Approve/Reject/Return leaves at L2 level
   - All USER capabilities
 
+## Demo User Accounts
+
+Additional realistic demo users for testing:
+
+### 4. John Doe
+- **Username**: `john.doe`
+- **Password**: `demo123`
+- **Role**: USER
+- **Supervisors**: L1: supervisor, L2: manager
+
+### 5. Jane Smith
+- **Username**: `jane.smith`
+- **Password**: `demo123`
+- **Role**: USER
+- **Supervisors**: L1: supervisor, L2: manager
+
+### 6. Bob Wilson
+- **Username**: `bob.wilson`
+- **Password**: `demo123`
+- **Role**: USER
+- **Supervisors**: L1: supervisor, L2: manager
+
 ## Testing Workflow
 
 ### Complete Approval Flow:

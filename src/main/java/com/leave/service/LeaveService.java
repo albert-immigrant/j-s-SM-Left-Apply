@@ -13,11 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.statemachine.StateMachine;
 import org.springframework.statemachine.persist.StateMachinePersister;
-import org.springframework.statemachine.state.StateMachineContext;
-import org.springframework.statemachine.state.DefaultStateMachineContext;
-import org.springframework.statemachine.access.StateMachineAccess;
-import org.springframework.statemachine.access.StateMachineFunction;
-import org.springframework.statemachine.config.StateMachineBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,7 +51,12 @@ public class LeaveService {
         leave = leaveRepository.save(leave);
 
         // Initialize state machine and submit
-        StateMachine<LeaveStatus, String> stateMachine = stateMachineService.createStateMachine();
+        StateMachine<LeaveStatus, String> stateMachine;
+        try {
+            stateMachine = stateMachineService.createStateMachine();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create state machine", e);
+        }
         stateMachine.start();
         stateMachine.sendEvent("SUBMIT");
 
@@ -89,7 +89,12 @@ public class LeaveService {
             throw new RuntimeException("Cannot cancel leave in current status: " + leave.getStatus());
         }
 
-        StateMachine<LeaveStatus, String> stateMachine = stateMachineService.createStateMachineWithState(leave.getStatus());
+        StateMachine<LeaveStatus, String> stateMachine;
+        try {
+            stateMachine = stateMachineService.createStateMachineWithState(leave.getStatus());
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create state machine", e);
+        }
         stateMachine.start();
         
         stateMachine.sendEvent("CANCEL");
@@ -131,7 +136,12 @@ public class LeaveService {
             throw new RuntimeException("Invalid audit level: " + level);
         }
 
-        StateMachine<LeaveStatus, String> stateMachine = stateMachineService.createStateMachineWithState(leave.getStatus());
+        StateMachine<LeaveStatus, String> stateMachine;
+        try {
+            stateMachine = stateMachineService.createStateMachineWithState(leave.getStatus());
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create state machine", e);
+        }
         stateMachine.start();
         
         String event = level + "_" + request.getAction().toUpperCase();
@@ -185,7 +195,12 @@ public class LeaveService {
         leave.setDays((int) days);
         leave.setReason(request.getReason());
 
-        StateMachine<LeaveStatus, String> stateMachine = stateMachineService.createStateMachineWithState(leave.getStatus());
+        StateMachine<LeaveStatus, String> stateMachine;
+        try {
+            stateMachine = stateMachineService.createStateMachineWithState(leave.getStatus());
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to create state machine", e);
+        }
         stateMachine.start();
         
         stateMachine.sendEvent("RESUBMIT");

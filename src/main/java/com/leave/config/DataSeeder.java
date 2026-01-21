@@ -61,10 +61,14 @@ public class DataSeeder {
             }
 
             log.info("==============================================");
-            log.info("Test accounts created:");
+            log.info("Base test accounts created:");
             log.info("1. Username: testuser | Password: password123 | Role: USER");
             log.info("2. Username: supervisor | Password: password123 | Role: L1 Supervisor");
             log.info("3. Username: manager | Password: password123 | Role: L2 Supervisor");
+            log.info("==============================================");
+            log.info("To create additional demo users, run:");
+            log.info("  Windows: .\\scripts\\create-demo-users.ps1");
+            log.info("  Linux/Mac: ./scripts/create-demo-users.sh");
             log.info("==============================================");
         };
     }

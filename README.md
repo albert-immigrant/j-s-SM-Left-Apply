@@ -109,17 +109,25 @@ The application uses JWT (JSON Web Tokens) for authentication:
 
 The application automatically creates test accounts on startup:
 
+#### Core Test Accounts
 | Username | Password | Role | Purpose |
 |----------|----------|------|---------|
 | `testuser` | `password123` | USER | Normal employee who can apply for leave |
 | `supervisor` | `password123` | L1 Supervisor | First level approval |
 | `manager` | `password123` | L2 Supervisor | Second level approval |
 
+#### Additional Demo Users
+| Username | Password | Role | Supervisors |
+|----------|----------|------|-------------|
+| `john.doe` | `demo123` | USER | L1: supervisor, L2: manager |
+| `jane.smith` | `demo123` | USER | L1: supervisor, L2: manager |
+| `bob.wilson` | `demo123` | USER | L1: supervisor, L2: manager |
+
 **Quick Test Flow:**
-1. Login as `testuser` and apply for leave (use `supervisor` and `manager` as supervisors)
-2. Login as `supervisor` to approve at L1 level
-3. Login as `manager` to approve at L2 level
-4. Login as `testuser` to see approved leave
+1. Login as `john.doe` / `demo123` and apply for leave
+2. Login as `supervisor` / `password123` to approve at L1 level
+3. Login as `manager` / `password123` to approve at L2 level
+4. Login as `john.doe` to see approved leave
 
 ## Frontend Features
 

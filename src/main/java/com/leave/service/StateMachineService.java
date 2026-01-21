@@ -2,9 +2,9 @@ package com.leave.service;
 
 import com.leave.model.LeaveStatus;
 import org.springframework.statemachine.StateMachine;
+import org.springframework.statemachine.StateMachineContext;
 import org.springframework.statemachine.config.StateMachineBuilder;
-import org.springframework.statemachine.state.DefaultStateMachineContext;
-import org.springframework.statemachine.state.StateMachineContext;
+import org.springframework.statemachine.support.DefaultStateMachineContext;
 import org.springframework.stereotype.Service;
 
 import java.util.EnumSet;
