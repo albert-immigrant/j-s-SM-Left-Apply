@@ -178,6 +178,19 @@ Response:
 }
 ```
 
+#### Register Tenant
+```http
+POST /api/auth/tenant
+Content-Type: application/json
+
+{
+  "tenantId": "coA",
+  "displayName": "Company A"
+}
+```
+
+Includes a new tenant record under the `default` tenant context; supply `X-Tenant-ID` on later requests so the application uses the prefixed tables (`tb_<tenant>_*`).
+
 **Note**: Include the token in subsequent requests:
 ```
 Authorization: Bearer <token>
@@ -336,6 +349,12 @@ jwt.expiration=86400000  # 24 hours in milliseconds
 ### CORS Configuration
 
 The backend is configured to accept requests from `http://localhost:3000` (React dev server).
+
+### Multi-Tenant Behavior
+
+- Every JPA entity now uses tenant-prefixed tables named `tb_<tenant>_<entity>`, where the current tenant ID is read from the `X-Tenant-ID` request header.
+- If no tenant header is supplied the `default` tenant is assumed, so requests still work against `tb_default_*` tables.
+- Registering a tenant creates copies of the default tables (`tb_<tenant>_leaves`, `tb_<tenant>_users`, `tb_<tenant>_leave_types`, `tb_<tenant>_audit_records`) immediately after the tenant record is saved, so you can start calling the new schema without waiting for Hibernate’s auto-update.
 
 ## Notes
 
