@@ -1,6 +1,9 @@
 package com.leave.config;
 
+import com.leave.model.LeaveType;
+import com.leave.model.LeaveTypeEntity;
 import com.leave.model.User;
+import com.leave.repository.LeaveTypeRepository;
 import com.leave.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -9,6 +12,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Arrays;
+
 @Configuration
 @RequiredArgsConstructor
 @Slf4j
@@ -16,6 +21,7 @@ public class DataSeeder {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LeaveTypeRepository leaveTypeRepository;
 
     @Bean
     public CommandLineRunner seedData() {
@@ -59,6 +65,16 @@ public class DataSeeder {
                 userRepository.save(manager);
                 log.info("Created test L2 manager: manager / password123");
             }
+
+            Arrays.stream(LeaveType.values()).forEach(leaveType -> {
+                leaveTypeRepository.findByCode(leaveType.name()).orElseGet(() -> {
+                    LeaveTypeEntity entity = new LeaveTypeEntity();
+                    entity.setCode(leaveType.name());
+                    entity.setDisplayName(leaveType.getDisplayName());
+                    log.info("Seeded leave type: {}", leaveType.getDisplayName());
+                    return leaveTypeRepository.save(entity);
+                });
+            });
 
             log.info("==============================================");
             log.info("Base test accounts created:");

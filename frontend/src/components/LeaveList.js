@@ -3,24 +3,56 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
+const leaveTypeLabels = {
+  PUBLIC_HOLIDAY: '公假',
+  BEREAVEMENT: '喪假',
+  SICK: '病假',
+  PERSONAL: '事假',
+  WORK_INJURY: '工傷假'
+};
+
 const LeaveList = () => {
   const { user } = useAuth();
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [startDateFilter, setStartDateFilter] = useState('');
+  const [endDateFilter, setEndDateFilter] = useState('');
 
   useEffect(() => {
     fetchLeaves();
-  }, []);
+  }, [user.username]);
 
-  const fetchLeaves = async () => {
+  const fetchLeaves = async ({ startDate, endDate } = {}) => {
     try {
-      const response = await api.get(`/leaves/applicant/${user.username}`);
+      setLoading(true);
+      const url =
+        startDate && endDate
+          ? `/leaves/applicant/${user.username}/range?startDate=${startDate}&endDate=${endDate}`
+          : `/leaves/applicant/${user.username}`;
+      const response = await api.get(url);
       setLeaves(response.data);
     } catch (error) {
       console.error('Error fetching leaves:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleFilter = () => {
+    if (!startDateFilter || !endDateFilter) {
+      alert('Please select both start and end dates to filter.');
+      return;
+    }
+    fetchLeaves({ startDate: startDateFilter, endDate: endDateFilter });
+  };
+
+  const handleClearFilter = () => {
+    if (!startDateFilter && !endDateFilter) {
+      return;
+    }
+    setStartDateFilter('');
+    setEndDateFilter('');
+    fetchLeaves();
   };
 
   const handleCancel = async (id) => {
@@ -30,7 +62,7 @@ const LeaveList = () => {
 
     try {
       await api.post(`/leaves/${id}/cancel?applicant=${user.username}`);
-      fetchLeaves();
+      fetchLeaves({ startDate: startDateFilter, endDate: endDateFilter });
     } catch (error) {
       alert(error.response?.data?.error || 'Failed to cancel leave');
     }
@@ -57,11 +89,56 @@ const LeaveList = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '10px',
+          marginBottom: '20px'
+        }}
+      >
         <h1>My Leaves</h1>
-        <Link to="/leaves/new" className="btn btn-primary">Apply for Leave</Link>
+        <Link to="/leaves/new" className="btn btn-primary">
+          Apply for Leave
+        </Link>
       </div>
-      
+
+      <div className="card" style={{ marginBottom: '20px' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '10px',
+            alignItems: 'flex-end'
+          }}
+        >
+          <div>
+            <label style={{ display: 'block', marginBottom: '4px' }}>Start Date</label>
+            <input
+              type="date"
+              value={startDateFilter}
+              onChange={(e) => setStartDateFilter(e.target.value)}
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', marginBottom: '4px' }}>End Date</label>
+            <input
+              type="date"
+              value={endDateFilter}
+              onChange={(e) => setEndDateFilter(e.target.value)}
+            />
+          </div>
+          <button className="btn btn-primary" onClick={handleFilter}>
+            Filter
+          </button>
+          <button className="btn" onClick={handleClearFilter}>
+            Clear Filter
+          </button>
+        </div>
+      </div>
+
       {leaves.length === 0 ? (
         <div className="card">
           <p>No leave applications found.</p>
@@ -74,6 +151,7 @@ const LeaveList = () => {
                 <th>Start Date</th>
                 <th>End Date</th>
                 <th>Days</th>
+                <th>Type</th>
                 <th>Reason</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -85,6 +163,7 @@ const LeaveList = () => {
                   <td>{new Date(leave.startDate).toLocaleDateString()}</td>
                   <td>{new Date(leave.endDate).toLocaleDateString()}</td>
                   <td>{leave.days}</td>
+                  <td>{leaveTypeLabels[leave.leaveType] || leave.leaveType || '-'}</td>
                   <td>{leave.reason || '-'}</td>
                   <td>{getStatusBadge(leave.status)}</td>
                   <td>

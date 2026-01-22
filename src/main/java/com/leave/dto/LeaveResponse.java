@@ -1,6 +1,7 @@
 package com.leave.dto;
 
 import com.leave.model.LeaveStatus;
+import com.leave.model.LeaveType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,7 @@ public class LeaveResponse {
     private Integer days;
     private String reason;
     private LeaveStatus status;
+    private LeaveType leaveType;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String l1Supervisor;

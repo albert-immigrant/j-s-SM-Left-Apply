@@ -6,10 +6,12 @@ import com.leave.dto.LeaveResponse;
 import com.leave.service.LeaveService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -66,6 +68,15 @@ public class LeaveController {
     @GetMapping("/applicant/{applicant}")
     public ResponseEntity<List<LeaveResponse>> getLeavesByApplicant(@PathVariable String applicant) {
         List<LeaveResponse> responses = leaveService.getLeavesByApplicant(applicant);
+        return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping("/applicant/{applicant}/range")
+    public ResponseEntity<List<LeaveResponse>> getLeavesByApplicantInRange(
+            @PathVariable String applicant,
+            @RequestParam("startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam("endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        List<LeaveResponse> responses = leaveService.getLeavesByApplicantInRange(applicant, startDate, endDate);
         return ResponseEntity.ok(responses);
     }
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
@@ -8,7 +8,8 @@ const LeaveForm = () => {
     endDate: '',
     reason: '',
     l1Supervisor: '',
-    l2Supervisor: ''
+    l2Supervisor: '',
+    leaveType: 'PUBLIC_HOLIDAY'
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -70,6 +71,21 @@ const LeaveForm = () => {
               onChange={handleChange}
               required
             />
+          </div>
+          <div className="form-group">
+            <label>Leave Type</label>
+            <select
+              name="leaveType"
+              value={formData.leaveType}
+              onChange={handleChange}
+              required
+            >
+              <option value="PUBLIC_HOLIDAY">公假</option>
+              <option value="BEREAVEMENT">喪假</option>
+              <option value="SICK">病假</option>
+              <option value="PERSONAL">事假</option>
+              <option value="WORK_INJURY">工傷假</option>
+            </select>
           </div>
           <div className="form-group">
             <label>L1 Supervisor Username</label>

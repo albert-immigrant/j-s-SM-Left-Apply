@@ -35,6 +35,10 @@ public class Leave {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    private LeaveType leaveType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private LeaveStatus status;
 
     @Column(nullable = false)

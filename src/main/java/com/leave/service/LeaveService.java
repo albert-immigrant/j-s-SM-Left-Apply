@@ -16,6 +16,7 @@ import org.springframework.statemachine.persist.StateMachinePersister;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +45,8 @@ public class LeaveService {
         leave.setEndDate(request.getEndDate());
         leave.setDays((int) days);
         leave.setReason(request.getReason());
+        leave.setLeaveType(request.getLeaveType());
+        leave.setLeaveType(request.getLeaveType());
         leave.setStatus(LeaveStatus.APPLIED);
         leave.setL1Supervisor(request.getL1Supervisor());
         leave.setL2Supervisor(request.getL2Supervisor());
@@ -224,6 +227,14 @@ public class LeaveService {
                 .collect(Collectors.toList());
     }
 
+    public List<LeaveResponse> getLeavesByApplicantInRange(String applicant, LocalDate startDate, LocalDate endDate) {
+        return leaveRepository
+                .findByApplicantAndStartDateGreaterThanEqualAndEndDateLessThanEqual(applicant, startDate, endDate)
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
     public List<LeaveResponse> getLeavesForL1Supervisor(String supervisor) {
         return leaveRepository.findByL1SupervisorAndStatus(supervisor, LeaveStatus.L1_PENDING).stream()
                 .map(this::mapToResponse)
@@ -250,6 +261,7 @@ public class LeaveService {
         response.setEndDate(leave.getEndDate());
         response.setDays(leave.getDays());
         response.setReason(leave.getReason());
+        response.setLeaveType(leave.getLeaveType());
         response.setStatus(leave.getStatus());
         response.setCreatedAt(leave.getCreatedAt());
         response.setUpdatedAt(leave.getUpdatedAt());
